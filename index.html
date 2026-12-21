@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Réservation · Leodashop</title>
+<meta name="description" content="Leodashop, institut de beauté (ongles) : choisis ta prestation et ton créneau, puis envoie ta demande par WhatsApp. Pas de paiement en ligne."><meta name="apple-mobile-web-app-title" content="Leodashop">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#7a1640">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7f9,#1c0a12);--ink:light-dark(#2a0d1a,#fbe9f0);--soft:light-dark(#7a5566,#c9a3b3);--card:light-dark(#fff,#2a1220);--line:light-dark(#f0cdd9,#4a2536);--berry:#7a1640;--pink:light-dark(#f9d9e4,#3a1828);--acc:#ff4f6d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",Arial,sans-serif;overflow-x:clip}
+.b{padding-inline:max(16px,calc(50vw - 560px))}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0}p{margin:0}
+button,input,textarea{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--berry);color:#fff;padding-top:28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:end}
+header h1{font-size:clamp(36px,7vw,58px)}header p{margin:12px 0 28px;max-width:34ch;color:#f9d9e4;font-size:17px}
+header small{display:block;color:#f4b7ca;font-size:13px;margin-top:-16px;padding-bottom:24px}
+#art{display:block;width:100%;max-height:300px}
+@media(max-width:600px){header{grid-template-columns:1fr;gap:0}#art{max-height:190px}}
+</style>
+<header class="b"><div><h1 id="nm">Leodashop</h1><p>Choisis ta prestation et ton créneau. Pas de paiement en ligne : tu règles au salon.</p><small id="smp">Prix indicatifs, à confirmer au salon.</small></div>
+<svg id="art" viewBox="0 0 300 200" role="img" aria-label="Flacons de vernis"></svg></header>
+<style>
+main{padding-block:28px 140px;display:grid;gap:36px}
+section h2{font-size:28px;margin-bottom:14px;display:flex;gap:12px;align-items:baseline}
+section h2 span{font-family:"DM Sans",sans-serif;font-size:15px;font-weight:700;color:#fff;background:var(--acc);border-radius:50%;width:30px;height:30px;display:inline-grid;place-items:center;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;min-height:44px;width:100%}
+.opt>span:nth-child(2){flex:1}.opt b{display:block;font-size:17px;line-height:1.25}.opt i{font-style:normal;color:var(--soft);font-size:14px}
+.opt em{font-style:normal;font-weight:800;margin-left:auto;white-space:nowrap;color:var(--berry);flex:none}
+:root:not([data-theme=light]) .opt em{color:light-dark(var(--berry),#ff9bb3)}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--pink)}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--soft);flex:none}.opt[aria-pressed=true] .dot{border:6px solid var(--acc)}
+.sq{border-radius:5px}.opt[aria-pressed=true] .sq{border:2px solid var(--acc);background:var(--acc)}
+h3{font-size:15px;margin:22px 0 10px;color:var(--soft);font-weight:700}
+#days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+#days button{flex:none;scroll-snap-align:start;width:68px;padding:10px 0;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;line-height:1.2}
+#days b{display:block;font-size:22px}#days small{font-size:13px;color:var(--soft)}
+#days button[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:#fff}#days button[aria-pressed=true] small{color:#f9d9e4}
+#slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
+#slots button{height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+#slots button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.none{color:var(--soft)}
+label{display:block;font-weight:700;margin-bottom:12px}label span{font-weight:400;color:var(--soft)}
+input,textarea{display:block;width:100%;margin-top:6px;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);min-height:48px}
+textarea{min-height:84px;resize:vertical}.form{max-width:560px}
+</style>
+<main class="b">
+<section><h2><span>1</span>Ta prestation</h2><div class="grid" id="fs"></div>
+<h3>Options</h3><div class="grid" id="os"></div></section>
+<section><h2><span>2</span>Ton créneau</h2><div id="days" aria-label="Jour"></div><h3 id="dl"></h3><div id="slots"></div></section>
+<section class="form"><h2><span>3</span>Tes coordonnées</h2>
+<label for="n">Prénom et nom<input id="n" autocomplete="name"></label>
+<label for="t">Numéro WhatsApp<input id="t" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex. 6 90 12 34 56"></label>
+<label for="r">Remarque <span>(facultatif : couleur, longueur, photo d'inspiration à envoyer)</span><textarea id="r"></textarea></label></section>
+</main>
+<style>
+#bar{position:fixed;inset:auto 0 0;background:var(--berry);color:#fff;display:flex;gap:14px;align-items:center;padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px #0003}
+#sum{flex:1;line-height:1.3;font-size:14px;color:#f9d9e4}#sum b{display:block;color:#fff;font-size:20px}
+#go{height:52px;padding:0 22px;border:0;border-radius:26px;background:var(--acc);color:#fff;font-weight:800;font-size:16px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-grid;place-items:center}
+#go[aria-disabled=true]{background:#b98597;cursor:not-allowed}
+@media(max-width:600px){#bar{flex-wrap:wrap;gap:8px}#sum{flex-basis:100%}#go{width:100%}main{padding-bottom:190px}}
+#ok{position:fixed;inset:0;background:#2a0d1acc;display:grid;place-items:center;padding:16px}#ok[hidden]{display:none}
+#ok div{background:var(--card);border-radius:20px;padding:26px;max-width:420px;display:grid;gap:14px}
+#ok h2{font-size:30px}#ok button{height:48px;border-radius:24px;border:2px solid var(--line);background:none;cursor:pointer;font-weight:700}
+footer{background:var(--pink);padding-block:28px 120px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px}
+footer h2{font-size:22px;margin-bottom:6px}@media(max-width:600px){footer{padding-bottom:180px}}
+</style>
+<footer class="b"><div><h2>Horaires</h2><p id="hr"></p></div><div><h2>Bon à savoir</h2><p>Le prix est une estimation. Ta réservation est confirmée quand le salon te répond sur WhatsApp. Un empêchement ? Préviens par message.</p></div></footer>
+<div id="bar" class="b"><p id="sum"></p><a id="go" href="#" target="_blank" rel="noopener" aria-disabled="true">Réserver</a></div>
+<div id="ok" hidden role="dialog" aria-labelledby="okt"><div><h2 id="okt">Dernière étape</h2><p>WhatsApp s'est ouvert avec ta demande déjà écrite. <b>Appuie sur Envoyer</b> pour que le salon la reçoive. Tu recevras la confirmation par message.</p><p class="none">WhatsApp ne s'est pas ouvert ? Écris au <span id="okn"></span>.</p><button id="okc">J'ai envoyé le message</button></div></div>
+<script>{
+/* ====== À PERSONNALISER ====== */
+const SALON={
+  nom:'Leodashop',
+  whatsapp:'237655848718',            // numéro avec indicatif, chiffres seulement, ex. '237690123456'
+  devise:'FCFA',
+  prixIndicatifs:true,    // affiche « Prix indicatifs, à confirmer au salon » ; passe à false quand les vrais prix sont saisis
+  // jours : 0 = dimanche … 6 = samedi ; [ouverture, fermeture]
+  horaires:{1:['09:00','18:00'],2:['09:00','18:00'],3:['09:00','18:00'],4:['09:00','18:00'],5:['09:00','18:00'],6:['09:00','18:00']},
+  fermetures:['12-25','01-01'],   // jours fermés chaque année, au format mois-jour
+  pas:30,                 // minutes entre deux créneaux
+  joursAffiches:21
+};
+const FORFAITS=[
+  ['vernis','Pose vernis classique',30,3000],
+  ['semi','Semi-permanent mains',45,7000],
+  ['gel','Pose gel ou capsules',90,15000],
+  ['remp','Remplissage gel',60,10000],
+  ['pieds','Pédicure et semi-permanent pieds',60,10000],
+  ['depose','Dépose seule',20,3000]];
+const OPTIONS=[
+  ['art','Nail art (déco)',15,2000],
+  ['french','French ou babyboomer',10,1500],
+  ['dep','Dépose de l\'ancienne pose',20,2000]];
+/* ============================= */
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const money=v=>v.toLocaleString('fr-FR')+' '+SALON.devise,dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
+const toM=h=>{const[a,b]=h.split(':');return+a*60+ +b},hh=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+const DN=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+let S={f:'semi',o:[],d:'',s:null};
+$('nm').textContent=SALON.nom;document.title='Réservation · '+SALON.nom;$('smp').hidden=!SALON.prixIndicatifs;
+$('art').innerHTML=[['#ff4f6d',40],['#f9d9e4',110],['#ffb000',180],['#c8125a',250]].map(([c,x],i)=>{const y=60+(i%2)*22,h=140-y+40;return`<g><rect x="${x-14}" y="${y-46}" width="28" height="50" rx="5" fill="#2a0d1a"/><rect x="${x-10}" y="${y-46}" width="6" height="50" rx="3" fill="#fff" opacity=".18"/><rect x="${x-30}" y="${y}" width="60" height="${h}" rx="16" fill="${c}"/><rect x="${x-22}" y="${y+10}" width="10" height="${h-30}" rx="5" fill="#fff" opacity=".35"/><rect x="${x-30}" y="${y+h-12}" width="60" height="12" rx="6" fill="#000" opacity=".15"/></g>`}).join('')+'<rect y="196" width="300" height="4" fill="#f4b7ca"/>';
+$('hr').innerHTML=[1,2,3,4,5,6,0].map(d=>`${DN[d][0].toUpperCase()+DN[d].slice(1)} : ${SALON.horaires[d]?SALON.horaires[d].map(h=>h.replace(/^0/,'').replace(/:00$/,' h').replace(':',' h ')).join(' à '):'fermé'}`).join('<br>')+(SALON.fermetures.length?'<br>Fermé aussi : '+SALON.fermetures.map(x=>{const[m,j]=x.split('-').map(Number);return(j==1?'1er':j)+' '+new Date(2024,m-1,j).toLocaleDateString('fr-FR',{month:'long'})}).join(', '):'');
+const card=(id,n,m,p,k)=>`<button class="opt" data-${k}="${id}" aria-pressed="false"><span class="dot ${k=='o'?'sq':''}"></span><span><b>${esc(n)}</b><i>${k=='o'?'+ ':''}${dur(m)}</i></span><em>${k=='o'?'+ ':''}${money(p)}</em></button>`;
+$('fs').innerHTML=FORFAITS.map(f=>card(...f,'f')).join('');$('os').innerHTML=OPTIONS.map(o=>card(...o,'o')).join('');
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const days=[];for(let i=0,d=new Date();days.length<SALON.joursAffiches&&i<90;i++,d.setDate(d.getDate()+1))if(SALON.horaires[d.getDay()]&&!SALON.fermetures.includes(key(d).slice(5)))days.push(new Date(d));
+const total=()=>{const f=FORFAITS.find(x=>x[0]==S.f),o=OPTIONS.filter(x=>S.o.includes(x[0]));return{f,o,m:f[2]+o.reduce((a,x)=>a+x[2],0),p:f[3]+o.reduce((a,x)=>a+x[3],0)}};
+const slots=k=>{const d=days.find(x=>key(x)==k);if(!d)return[];const[a,b]=SALON.horaires[d.getDay()].map(toM),now=new Date(),cut=k==key(now)?now.getHours()*60+now.getMinutes()+60:0,out=[];for(let m=a;m+total().m<=toM(SALON.horaires[d.getDay()][1]);m+=SALON.pas)if(m>=cut)out.push(m);return out};
+const fdate=k=>{const d=days.find(x=>key(x)==k);return d?`${DN[d.getDay()]} ${d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}`:''};
+function draw(){
+ if(!days.some(d=>key(d)==S.d))S.d=key(days.find(d=>slots(key(d)).length)||days[0]);
+ document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==S.f));
+ document.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',S.o.includes(b.dataset.o)));
+ $('days').innerHTML=days.map(d=>`<button data-d="${key(d)}" aria-pressed="${key(d)==S.d}" aria-label="${DN[d.getDay()]} ${d.getDate()}"><small>${DN[d.getDay()].slice(0,3)}.</small><b>${d.getDate()}</b><small>${d.toLocaleDateString('fr-FR',{month:'short'})}</small></button>`).join('');
+ const sl=slots(S.d);if(!sl.includes(S.s))S.s=null;
+ $('dl').textContent='Créneaux du '+fdate(S.d);
+ $('slots').innerHTML=sl.length?sl.map(m=>`<button data-s="${m}" aria-pressed="${m===S.s}">${hh(m)}</button>`).join(''):'<p class="none">Plus de créneau ce jour-là, choisis un autre jour.</p>';
+ const t=total(),miss=!S.s?'Choisis un créneau':$('n').value.trim().length<2?'Indique ton nom':$('t').value.replace(/\D/g,'').length<8?'Indique ton numéro':'';
+ $('sum').innerHTML=`<b>${money(t.p)}</b>${esc(t.f[1])}${t.o.length?' + '+t.o.length+' option'+(t.o.length>1?'s':''):''} · ${dur(t.m)}${S.s!=null?' · '+fdate(S.d)+' à '+hh(S.s):''}`;
+ const go=$('go');go.textContent=miss||'Réserver par WhatsApp';go.setAttribute('aria-disabled',!!miss);
+ const msg=`Bonjour ${SALON.nom}, je souhaite réserver :\n• Prestation : ${t.f[1]}${t.o.length?'\n• Options : '+t.o.map(x=>x[1]).join(', '):''}\n• Date : ${fdate(S.d)} à ${S.s!=null?hh(S.s):''}\n• Durée : environ ${dur(t.m)}\n• Prix estimé : ${money(t.p)}\n• Nom : ${$('n').value.trim()}\n• Téléphone : ${$('t').value.trim()}${$('r').value.trim()?'\n• Remarque : '+$('r').value.trim():''}\nMerci de me confirmer le rendez-vous.`;
+ go.href='https://wa.me/'+SALON.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(msg);
+ $('okn').textContent=SALON.whatsapp?'+'+SALON.whatsapp.replace(/\D/g,''):'numéro du salon';
+ window.claude?.hot?.snapshot?.(()=>({...S,n:$('n').value,t:$('t').value,r:$('r').value}));
+}
+document.body.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;
+ if(b.dataset.f)S.f=b.dataset.f;else if(b.dataset.o){S.o=S.o.includes(b.dataset.o)?S.o.filter(x=>x!=b.dataset.o):[...S.o,b.dataset.o]}
+ else if(b.dataset.d){S.d=b.dataset.d;S.s=null}else if(b.dataset.s)S.s=+b.dataset.s;
+ else if(b.id=='go'){if(b.getAttribute('aria-disabled')=='true'){e.preventDefault();(!S.s?$('slots'):$('n').value.trim().length<2?$('n'):$('t')).scrollIntoView({block:'center'});return}setTimeout(()=>$('ok').hidden=false,400);return}
+ else if(b.id=='okc'){$('ok').hidden=true;$('r').value='';S.s=null}else return;draw()});
+['n','t','r'].forEach(i=>$(i).addEventListener('input',draw));
+const start=d=>{if(d&&d.f){S={f:d.f,o:d.o||[],d:d.d,s:d.s};['n','t','r'].forEach(i=>$(i).value=d[i]||'')}draw()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}</script>
+<script>if('serviceWorker' in navigator&&location.protocol=='https:'&&!location.hostname.endsWith('claude.ai')&&!location.hostname.includes('claudeusercontent'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body></html>
