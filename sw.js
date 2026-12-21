@@ -1,7 +1,7 @@
 // Réseau d'abord pour la page (mises à jour) ; photos servies depuis la copie locale (rapide, économise les données).
 // Pour changer une photo : remplacer le fichier dans img/ et augmenter le numéro de C.
-const C='salon-v3',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'],
-P=['img/couverture.webp'];
+const C='salon-v4',F=['./','index.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'],
+P=['img/couverture-9.webp'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll([...F,...P])))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('salon-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
