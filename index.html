@@ -16,21 +16,32 @@ button,input,textarea{font:inherit;color:inherit}:focus-visible{outline:3px soli
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header{background:var(--berry);color:#fff;padding-top:28px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:end}
-header h1{font-size:clamp(36px,7vw,58px)}header p{margin:12px 0 28px;max-width:34ch;color:#f9d9e4;font-size:17px}
-header small{display:block;color:#f4b7ca;font-size:13px;margin-top:-16px;padding-bottom:24px}
-#art{display:block;width:100%;max-height:300px}
-@media(max-width:600px){header{grid-template-columns:1fr;gap:0}#art{max-height:190px}}
+header{background:var(--berry);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:center}
+header>div{padding-block:28px}
+header h1{font-size:clamp(44px,7vw,68px)}header p{margin:12px 0 0;max-width:34ch;color:#f9d9e4;font-size:17px}
+header small{display:block;color:#f4b7ca;font-size:13px;margin-top:10px}
+#art{display:block;width:100%;height:400px;object-fit:cover;object-position:50% 100%}
+@media(max-width:600px){header{grid-template-columns:1fr;gap:0}header>div{padding-block:18px 24px}#art{order:-1;width:100vw;max-width:none;margin-inline:-16px;height:min(300px,42vh);object-position:50% 100%}}
 </style>
 <header class="b"><div><h1 id="nm">Leodashop</h1><p>Choisis ta prestation et ton créneau. Pas de paiement en ligne : tu règles au salon.</p><small id="smp">Prix indicatifs, à confirmer au salon.</small></div>
-<svg id="art" viewBox="0 0 300 200" role="img" aria-label="Flacons de vernis"></svg></header>
+<img id="art" src="img/couverture.webp" width="900" height="900" fetchpriority="high" alt="Mains noires aux ongles rouges en amande, bagues dorées"></header>
 <style>
 main{padding-block:28px 140px;display:grid;gap:36px}
 section h2{font-size:28px;margin-bottom:14px;display:flex;gap:12px;align-items:baseline}
 section h2 span{font-family:"DM Sans",sans-serif;font-size:15px;font-weight:700;color:#fff;background:var(--acc);border-radius:50%;width:30px;height:30px;display:inline-grid;place-items:center;flex:none}
+.note{color:var(--soft);font-size:14px;margin:-6px 0 14px}
+#fs{grid-template-columns:repeat(auto-fill,minmax(min(200px,46%),1fr))}
+#fs .opt{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;position:relative}
+#fs .opt img{width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+#fs .opt>span:not(.dot){flex:1;padding:10px 12px 0}#fs .opt b{font-size:16px}
+#fs .opt em{margin:0;padding:4px 12px 12px}
+#fs .dot{position:absolute;top:10px;right:10px;width:26px;height:26px;background:#fff;border-color:#fff;box-shadow:0 1px 5px #0006}
+#fs .opt[aria-pressed=true] .dot{border:8px solid var(--acc)}
+#os .opt{padding:8px 12px 8px 8px;display:grid;grid-template-columns:auto auto 1fr;gap:0 12px}#os .opt img,#os .dot{grid-row:span 2}#os .opt b{font-size:16px}#os .opt em{margin:0;font-size:15px;align-self:start}#os .opt>span:not(.dot){align-self:end}#os .opt img{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none}
+.opt img{display:block;background:var(--line)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px}
 .opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;min-height:44px;width:100%}
-.opt>span:nth-child(2){flex:1}.opt b{display:block;font-size:17px;line-height:1.25}.opt i{font-style:normal;color:var(--soft);font-size:14px}
+.opt>span:not(.dot){flex:1}.opt b{display:block;font-size:17px;line-height:1.25}.opt i{font-style:normal;color:var(--soft);font-size:14px}
 .opt em{font-style:normal;font-weight:800;margin-left:auto;white-space:nowrap;color:var(--berry);flex:none}
 :root:not([data-theme=light]) .opt em{color:light-dark(var(--berry),#ff9bb3)}
 .opt[aria-pressed=true]{border-color:var(--acc);background:var(--pink)}
@@ -50,7 +61,7 @@ input,textarea{display:block;width:100%;margin-top:6px;font-size:16px;padding:12
 textarea{min-height:84px;resize:vertical}.form{max-width:560px}
 </style>
 <main class="b">
-<section><h2><span>1</span>Ta prestation</h2><div class="grid" id="fs"></div>
+<section><h2><span>1</span>Ta prestation</h2><p class="note">Photos pour t'inspirer. Le modèle exact se décide avec le salon.</p><div class="grid" id="fs"></div>
 <h3>Options</h3><div class="grid" id="os"></div></section>
 <section><h2><span>2</span>Ton créneau</h2><div id="days" aria-label="Jour"></div><h3 id="dl"></h3><div id="slots"></div></section>
 <section class="form"><h2><span>3</span>Tes coordonnées</h2>
@@ -86,17 +97,18 @@ const SALON={
   pas:30,                 // minutes entre deux créneaux
   joursAffiches:21
 };
+// [code, nom, minutes, prix, photo du dossier img]
 const FORFAITS=[
-  ['vernis','Pose vernis classique',30,3000],
-  ['semi','Semi-permanent mains',45,7000],
-  ['gel','Pose gel ou capsules',90,15000],
-  ['remp','Remplissage gel',60,10000],
-  ['pieds','Pédicure et semi-permanent pieds',60,10000],
-  ['depose','Dépose seule',20,3000]];
+  ['vernis','Pose vernis classique',30,3000,'vernis.webp'],
+  ['semi','Semi-permanent mains',45,7000,'semi.webp'],
+  ['gel','Pose gel ou capsules',90,15000,'gel.webp'],
+  ['remp','Remplissage gel',60,10000,'remplissage.webp'],
+  ['pieds','Pédicure et semi-permanent pieds',60,10000,'pieds.webp'],
+  ['depose','Dépose seule',20,3000,'depose.webp']];
 const OPTIONS=[
-  ['art','Nail art (déco)',15,2000],
-  ['french','French ou babyboomer',10,1500],
-  ['dep','Dépose de l\'ancienne pose',20,2000]];
+  ['art','Nail art (déco)',15,2000,'nail-art.webp'],
+  ['french','French ou babyboomer',10,1500,'french.webp'],
+  ['dep','Dépose de l\'ancienne pose',20,2000,'ancienne-pose.webp']];
 /* ============================= */
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const money=v=>v.toLocaleString('fr-FR')+' '+SALON.devise,dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
@@ -104,9 +116,8 @@ const toM=h=>{const[a,b]=h.split(':');return+a*60+ +b},hh=m=>`${Math.floor(m/60)
 const DN=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 let S={f:'semi',o:[],d:'',s:null};
 $('nm').textContent=SALON.nom;document.title='Réservation · '+SALON.nom;$('smp').hidden=!SALON.prixIndicatifs;
-$('art').innerHTML=[['#ff4f6d',40],['#f9d9e4',110],['#ffb000',180],['#c8125a',250]].map(([c,x],i)=>{const y=60+(i%2)*22,h=140-y+40;return`<g><rect x="${x-14}" y="${y-46}" width="28" height="50" rx="5" fill="#2a0d1a"/><rect x="${x-10}" y="${y-46}" width="6" height="50" rx="3" fill="#fff" opacity=".18"/><rect x="${x-30}" y="${y}" width="60" height="${h}" rx="16" fill="${c}"/><rect x="${x-22}" y="${y+10}" width="10" height="${h-30}" rx="5" fill="#fff" opacity=".35"/><rect x="${x-30}" y="${y+h-12}" width="60" height="12" rx="6" fill="#000" opacity=".15"/></g>`}).join('')+'<rect y="196" width="300" height="4" fill="#f4b7ca"/>';
 $('hr').innerHTML=[1,2,3,4,5,6,0].map(d=>`${DN[d][0].toUpperCase()+DN[d].slice(1)} : ${SALON.horaires[d]?SALON.horaires[d].map(h=>h.replace(/^0/,'').replace(/:00$/,' h').replace(':',' h ')).join(' à '):'fermé'}`).join('<br>')+(SALON.fermetures.length?'<br>Fermé aussi : '+SALON.fermetures.map(x=>{const[m,j]=x.split('-').map(Number);return(j==1?'1er':j)+' '+new Date(2024,m-1,j).toLocaleDateString('fr-FR',{month:'long'})}).join(', '):'');
-const card=(id,n,m,p,k)=>`<button class="opt" data-${k}="${id}" aria-pressed="false"><span class="dot ${k=='o'?'sq':''}"></span><span><b>${esc(n)}</b><i>${k=='o'?'+ ':''}${dur(m)}</i></span><em>${k=='o'?'+ ':''}${money(p)}</em></button>`;
+const card=(id,n,m,p,img,k)=>`<button class="opt" data-${k}="${id}" aria-pressed="false"><img src="img/${img}" width="400" height="400" loading="lazy" decoding="async" alt=""><span class="dot ${k=='o'?'sq':''}"></span><span><b>${esc(n)}</b><i>${k=='o'?'+ ':''}${dur(m)}</i></span><em>${k=='o'?'+ ':''}${money(p)}</em></button>`;
 $('fs').innerHTML=FORFAITS.map(f=>card(...f,'f')).join('');$('os').innerHTML=OPTIONS.map(o=>card(...o,'o')).join('');
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const days=[];for(let i=0,d=new Date();days.length<SALON.joursAffiches&&i<90;i++,d.setDate(d.getDate()+1))if(SALON.horaires[d.getDay()]&&!SALON.fermetures.includes(key(d).slice(5)))days.push(new Date(d));
