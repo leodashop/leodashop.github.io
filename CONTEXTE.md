@@ -11,8 +11,9 @@ Application de réservation pour **Leoda Nails**, le salon de prothésiste ongul
 
 | Quoi | Lien |
 |---|---|
-| Page des clientes (à partager) | https://leodashop.github.io/ |
-| Agenda du salon (privé, avec connexion) | https://leodashop.github.io/agenda.html |
+| **Page des clientes (lien à partager)** | **https://leoda-nails.web.app/** (Firebase Hosting) |
+| **Agenda du salon** (privé, avec connexion) | **https://leoda-nails.web.app/agenda.html** |
+| Copie de secours, sur GitHub Pages | https://leodashop.github.io/ et …/agenda.html |
 | Code source | https://github.com/leodashop/leodashop.github.io |
 | Base de données | https://console.firebase.google.com, projet **eoda-nails** (il manque le « L », c'est voulu) |
 
@@ -85,6 +86,17 @@ Seules les réservations **confirmées** comptent. Le calcul utilise les prix du
 
 ## Publier une mise à jour
 
+**Il faut publier aux deux endroits.** Les deux sites partagent la même base de données.
+
+**A. Firebase Hosting (lien principal).** Ce lien a été ajouté le 22/12/2026, car `github.io` ne s'ouvrait pas chez des clientes au Cameroun, notamment sur les données mobiles LTE.
+- Installer l'outil : `npm i --prefix <dossier> firebase-tools`.
+- Connexion du propriétaire avec son compte Google : `firebase login --no-localhost`. Il le fait lui-même dans le terminal.
+- Publier le site : `firebase deploy --only hosting` depuis ce dossier. Le site `leoda-nails` et le projet `eoda-nails` sont réglés dans `firebase.json` et `.firebaserc`.
+- Les règles peuvent aussi se publier sans copier-coller : `firebase deploy --only firestore:rules`.
+- Les fichiers internes (CONTEXTE.md, README.md, firestore.rules, firebase.json) ne sont pas publiés sur Firebase.
+
+**B. GitHub Pages (copie de secours) :**
+
 1. Modifier les fichiers et tester en local (serveur « fiche », port 8765 : `http://localhost:8765/leodashop/`).
 2. `git commit`, puis `git -c credential.helper= -c credential.helper='!gh auth git-credential' push origin main`.
 3. Attendre la fin de la mise en ligne : `gh api repos/leodashop/leodashop.github.io/pages/builds/latest`.
@@ -105,6 +117,7 @@ Tester les règles sans compte : appels REST `https://firestore.googleapis.com/v
 6. Correction de la case de date sur iPhone. 7 nouvelles prestations ajoutées.
 7. Tableau de bord d'activité.
 8. Deuxième compte autorisé.
+9. Lien principal déplacé sur **Firebase Hosting** (`leoda-nails.web.app`), car `github.io` était inaccessible depuis le Cameroun. GitHub Pages reste en secours.
 
 ## Idées en attente (proposées, pas encore validées)
 
