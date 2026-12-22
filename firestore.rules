@@ -5,7 +5,10 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     function proprio() {
-      return request.auth != null && request.auth.uid == 'hZNsKS9miSYqCzNHNuHYb6OWC7W2';
+      return request.auth != null && request.auth.uid in [
+        'hZNsKS9miSYqCzNHNuHYb6OWC7W2',  // compte de la gérante
+        'uRHlz2XlcqUg4ehIxwLM7FmecQI3'   // 2e compte
+      ];
     }
     function texte(v, min, max) {
       return v is string && v.size() >= min && v.size() <= max;
