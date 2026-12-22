@@ -117,7 +117,7 @@ Tester les règles sans compte : appels REST `https://firestore.googleapis.com/v
 6. Correction de la case de date sur iPhone. 7 nouvelles prestations ajoutées.
 7. Tableau de bord d'activité.
 8. Deuxième compte autorisé.
-9. Lien principal déplacé sur **Firebase Hosting** (`leoda-nails.web.app`), car `github.io` était inaccessible depuis le Cameroun. GitHub Pages reste en secours.
+9. Lien principal déplacé sur **Firebase Hosting** (`leoda-nails.web.app`), car `github.io` était inaccessible depuis le Cameroun. Ouverture confirmée au Cameroun le 22/12/2026. GitHub Pages reste en secours.
 
 ## Idées en attente (proposées, pas encore validées)
 
