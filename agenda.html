@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agenda · Leoda Nails</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="agenda.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Agenda Leoda"><meta name="theme-color" content="#7a1640">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=Great+Vibes&family=DM+Sans:opsz,wght@9..40,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff7f9,#1c0a12);--ink:light-dark(#2a0d1a,#fbe9f0);--soft:light-dark(#7a5566,#c9a3b3);--card:light-dark(#fff,#2a1220);--line:light-dark(#f0cdd9,#4a2536);--berry:#7a1640;--pink:light-dark(#f9d9e4,#3a1828);--acc:#ff4f6d;--ok:light-dark(#11793f,#5fd68e);--wait:light-dark(#a35a00,#ffb44d)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",Arial,sans-serif}
+h1,h2{font-family:"Bodoni Moda",Didot,Georgia,serif;font-weight:500;margin:0;line-height:1.1}p{margin:0}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.w{max-width:760px;margin:0 auto;padding-inline:16px}
+header{background:var(--berry);color:#fff;padding-block:18px}
+header .w{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:30px;font-style:italic;flex:1}header h1 span{font:400 1.15em/0.8 "Great Vibes",cursive;color:#ffb3c6;font-style:normal}
+header small{display:block;font:14px "DM Sans",sans-serif;color:#f9d9e4;font-style:normal;margin-top:4px}
+.lnk{background:none;border:0;color:#f9d9e4;text-decoration:underline;cursor:pointer;padding:8px 0;font-size:14px}
+main{padding-block:20px 60px;display:grid;gap:22px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px}
+label{display:block;font-weight:700;margin-bottom:12px}
+input,select{display:block;width:100%;margin-top:6px;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);min-height:48px}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:none;cursor:pointer;font-weight:700;text-decoration:none;display:inline-grid;place-items:center;font-size:15px}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#fff}.btn.wa{background:#25d366;border-color:#25d366;color:#0b2e17}
+.btn:disabled{opacity:.5;cursor:default}
+.err{color:var(--acc);font-weight:700}.soft{color:var(--soft);font-size:14px}
+#stats{display:flex;gap:10px;flex-wrap:wrap}#stats div{flex:1;min-width:140px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+#stats b{display:block;font-size:28px;font-family:"Bodoni Moda",serif}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs button[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:#fff}
+.day h2{font-size:22px;margin:6px 0 10px;text-transform:capitalize}
+.res{display:grid;gap:8px;margin-bottom:10px}
+.res .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.res .h{font-weight:800;font-size:18px}
+.badge{font-size:13px;font-weight:800;padding:2px 10px;border-radius:12px;border:2px solid currentColor}
+.attente{color:var(--wait)}.confirmee{color:var(--ok)}.annulee{color:var(--soft)}
+.res.annulee{opacity:.6}.res.annulee .h{text-decoration:line-through}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.blk{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+</style></head><body>
+<header><div class="w"><h1>Agenda <span>Leoda</span><small>Espace réservé au salon</small></h1><button class="lnk" id="out" hidden>Se déconnecter</button></div></header>
+<main class="w">
+<p id="off" class="card" hidden>L'agenda en ligne n'est pas encore activé : la configuration Firebase manque dans config.js.</p>
+
+<form id="login" class="card" hidden>
+<h2 style="font-size:24px;margin-bottom:14px">Connexion</h2>
+<label for="em">E-mail<input id="em" type="email" autocomplete="username" required></label>
+<label for="pw">Mot de passe<input id="pw" type="password" autocomplete="current-password" required></label>
+<p id="lerr" class="err" role="alert" hidden></p>
+<div class="acts"><button class="btn main" id="lgo">Se connecter</button><button type="button" class="lnk" id="forgot" style="color:var(--soft)">Mot de passe oublié ?</button></div>
+</form>
+
+<div id="app" hidden style="display:grid;gap:22px">
+<div id="stats"><div><b id="nWait">0</b><span class="soft">en attente de confirmation</span></div><div><b id="nOk">0</b><span class="soft">confirmées à venir</span></div></div>
+<div class="tabs"><button class="btn" data-v="avenir" aria-pressed="true">À venir</button><button class="btn" data-v="passees" aria-pressed="false">Passées</button>
+<label style="margin:0 0 0 auto;font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" id="showCancel" style="width:20px;min-height:20px;margin:0">Voir les annulées</label></div>
+<p id="err" class="err" role="alert" hidden></p>
+<div id="list"></div>
+
+<section class="card"><h2 style="font-size:22px;margin-bottom:12px">Bloquer du temps</h2>
+<p class="soft" style="margin-bottom:12px">Absence, cliente venue sans réserver, jour de fête : les clientes ne pourront plus choisir ces créneaux.</p>
+<label for="bd">Jour<input id="bd" type="date"></label>
+<label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ball" checked style="width:20px;min-height:20px;margin:0">Toute la journée</label>
+<div class="row" id="bh" hidden><label>De<select id="bf"></select></label><label>À<select id="bt"></select></label></div>
+<button class="btn main" id="bgo">Bloquer</button>
+<div id="blocks" style="margin-top:14px"></div>
+</section>
+</div>
+</main>
+<script src="config.js"></script>
+<script type="module">
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DN=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const hh=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`,toM=h=>{const[a,b]=h.split(':');return+a*60+ +b};
+const money=v=>Number(v).toLocaleString('fr-FR')+' '+SALON.devise;
+const day=k=>{const d=new Date(k+'T12:00');return`${DN[d.getDay()]} ${d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}`};
+const intl=t=>{let n=String(t).replace(/\D/g,'');if(n.startsWith('00'))n=n.slice(2);const cc=SALON.whatsapp.replace(/\D/g,'').slice(0,3);if(n.length<=9&&!n.startsWith(cc))n=cc+n;return n};
+const wa=(t,msg)=>'https://wa.me/'+intl(t)+'?text='+encodeURIComponent(msg);
+const warn=t=>{$('err').textContent=t||'';$('err').hidden=!t};
+if(!FIREBASE)$('off').hidden=false;else{
+const v='https://www.gstatic.com/firebasejs/13.5.1/';
+const [{initializeApp},A,F]=await Promise.all([import(v+'firebase-app.js'),import(v+'firebase-auth.js'),import(v+'firebase-firestore.js')]);
+const app=initializeApp(FIREBASE),auth=A.getAuth(app),db=F.getFirestore(app);
+let RES=[],BLK=[],view='avenir',stop=[];
+const today=key(new Date());
+
+$('login').onsubmit=async e=>{e.preventDefault();$('lerr').hidden=true;$('lgo').disabled=true;
+ try{await A.signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value)}
+ catch(x){$('lerr').textContent=/invalid|wrong|not-found|credential/.test(x.code)?'E-mail ou mot de passe incorrect.':x.code=='auth/too-many-requests'?'Trop d\'essais. Réessaie dans quelques minutes.':'Connexion impossible. Vérifie ta connexion internet.';$('lerr').hidden=false}
+ finally{$('lgo').disabled=false}};
+$('forgot').onclick=async()=>{const em=$('em').value.trim();if(!em){$('lerr').textContent='Écris d\'abord ton e-mail.';$('lerr').hidden=false;return}
+ try{await A.sendPasswordResetEmail(auth,em)}catch{}$('lerr').textContent='Si cet e-mail est le bon, un lien pour changer le mot de passe vient d\'être envoyé.';$('lerr').hidden=false};
+$('out').onclick=()=>A.signOut(auth);
+
+A.onAuthStateChanged(auth,u=>{stop.forEach(f=>f());stop=[];$('login').hidden=!!u;$('app').hidden=!u;$('out').hidden=!u;if(!u)return;
+ const from=new Date();from.setDate(from.getDate()-60);
+ stop.push(F.onSnapshot(F.query(F.collection(db,'reservations'),F.where('jour','>=',key(from))),s=>{RES=s.docs.map(d=>({id:d.id,...d.data()}));warn('');draw()},e=>warn('Lecture impossible ('+e.code+'). Le compte est-il bien celui du salon ?')));
+ stop.push(F.onSnapshot(F.query(F.collection(db,'occupe'),F.where('jour','>=',today)),s=>{BLK=s.docs.filter(d=>d.data().bloque).map(d=>({id:d.id,...d.data()}));drawBlocks()},()=>{}));
+});
+
+function draw(){
+ const up=RES.filter(r=>r.jour>=today&&r.statut!='annulee');
+ $('nWait').textContent=up.filter(r=>r.statut=='attente').length;$('nOk').textContent=up.filter(r=>r.statut=='confirmee').length;
+ let L=RES.filter(r=>view=='avenir'?r.jour>=today:r.jour<today).filter(r=>$('showCancel').checked||r.statut!='annulee');
+ L.sort((a,b)=>(a.jour+String(a.heure).padStart(4,'0')).localeCompare(b.jour+String(b.heure).padStart(4,'0')));if(view=='passees')L.reverse();
+ if(!L.length){$('list').innerHTML=`<p class="card soft">${view=='avenir'?'Aucune réservation à venir pour le moment.':'Aucune réservation passée.'}</p>`;return}
+ const g={};L.forEach(r=>(g[r.jour]??=[]).push(r));
+ $('list').innerHTML=Object.entries(g).map(([k,rs])=>`<div class="day"><h2>${k==today?'Aujourd\'hui · ':''}${esc(day(k))}</h2>${rs.map(card).join('')}</div>`).join('');
+}
+const LBL={attente:'En attente',confirmee:'Confirmée',annulee:'Annulée'};
+function card(r){
+ const fin=r.heure+r.duree,quand=`${day(r.jour)} à ${hh(r.heure)}`,ref=r.id.slice(0,5).toUpperCase();
+ const conf=`Bonjour ${r.prenom}, ton rendez-vous chez ${SALON.nom} le ${quand} (${r.presta}) est confirmé. À bientôt !`;
+ const autre=`Bonjour ${r.prenom}, c'est ${SALON.nom} à propos de ta réservation du ${quand}.`;
+ return`<div class="card res ${r.statut}"><div class="top"><span class="h">${hh(r.heure)} – ${hh(fin)}</span><span class="badge ${r.statut}">${LBL[r.statut]||esc(r.statut)}</span><span class="soft">Réf. ${ref}</span></div>
+ <p><b>${esc(r.presta)}</b>${r.options?.length?' + '+esc(r.options.join(', ')):''} · ${money(r.prix)}</p>
+ <p>${esc(r.prenom)} · <a href="tel:+${intl(r.tel)}">${esc(r.tel)}</a></p>${r.remarque?`<p class="soft">« ${esc(r.remarque)} »</p>`:''}
+ ${r.statut=='annulee'?'':`<div class="acts">${r.statut=='attente'?`<button class="btn main" data-ok="${r.id}">Confirmer</button>`:`<a class="btn wa" href="${wa(r.tel,conf)}" target="_blank" rel="noopener">Envoyer la confirmation</a>`}
+ <a class="btn" href="${wa(r.tel,autre)}" target="_blank" rel="noopener">WhatsApp</a><button class="btn" data-no="${r.id}">Annuler</button></div>`}</div>`;
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.v){view=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x==b));draw()}
+ else if(b.dataset.ok){b.disabled=true;try{await F.updateDoc(F.doc(db,'reservations',b.dataset.ok),{statut:'confirmee'})}catch(x){warn('Action impossible ('+x.code+').');b.disabled=false}}
+ else if(b.dataset.no){const r=RES.find(x=>x.id==b.dataset.no);if(!r||!confirm(`Annuler le rendez-vous de ${r.prenom} (${day(r.jour)} à ${hh(r.heure)}) ? Le créneau redeviendra libre.`))return;b.disabled=true;
+  try{const w=F.writeBatch(db);w.update(F.doc(db,'reservations',r.id),{statut:'annulee'});(r.creneaux||[]).forEach(c=>w.delete(F.doc(db,'occupe',c)));await w.commit()}catch(x){warn('Action impossible ('+x.code+').');b.disabled=false}}
+ else if(b.dataset.unb){const ids=b.dataset.unb.split(',');b.disabled=true;try{const w=F.writeBatch(db);ids.forEach(i=>w.delete(F.doc(db,'occupe',i)));await w.commit()}catch(x){warn('Action impossible ('+x.code+').');b.disabled=false}}
+});
+$('showCancel').onchange=draw;
+
+// Bloquer du temps
+$('bd').min=today;$('bd').value=today;
+const times=[];for(let m=6*60;m<=22*60;m+=SALON.pas)times.push(m);
+$('bf').innerHTML=times.map(m=>`<option value="${m}">${hh(m)}</option>`).join('');$('bt').innerHTML=$('bf').innerHTML;$('bf').value=9*60;$('bt').value=12*60;
+$('ball').onchange=()=>$('bh').hidden=$('ball').checked;
+$('bgo').onclick=async()=>{const k=$('bd').value;if(!k)return;const d=new Date(k+'T12:00'),h=SALON.horaires[d.getDay()];
+ let a,z;if($('ball').checked){if(!h){warn('Le salon est déjà fermé ce jour-là.');return}[a,z]=h.map(toM)}else{a=+$('bf').value;z=+$('bt').value}
+ if(z<=a){warn('L\'heure de fin doit être après l\'heure de début.');return}
+ const taken=new Set(BLK.map(x=>x.id));const r=RES.filter(x=>x.statut!='annulee');r.forEach(x=>(x.creneaux||[]).forEach(c=>taken.add(c)));
+ const ids=[];for(let m=a;m<z;m+=SALON.pas){const id=k+'_'+m;if(!taken.has(id))ids.push(id)}
+ if(!ids.length){warn('Ces créneaux sont déjà pris ou bloqués.');return}
+ $('bgo').disabled=true;warn('');try{const w=F.writeBatch(db);ids.forEach(i=>w.set(F.doc(db,'occupe',i),{jour:k,bloque:true}));await w.commit()}catch(x){warn('Blocage impossible ('+x.code+').')}finally{$('bgo').disabled=false}};
+function drawBlocks(){
+ const g={};BLK.forEach(b=>{const[k,m]=b.id.split('_');(g[k]??=[]).push(+m)});
+ const out=Object.keys(g).sort().map(k=>{const ms=g[k].sort((a,b)=>a-b),runs=[];ms.forEach(m=>{const r=runs.at(-1);if(r&&m==r.z)r.z=m+SALON.pas;else runs.push({a:m,z:m+SALON.pas})});
+  return runs.map(r=>{const ids=[];for(let m=r.a;m<r.z;m+=SALON.pas)ids.push(k+'_'+m);return`<div class="blk"><span><b>${esc(day(k))}</b> · ${hh(r.a)} – ${hh(r.z)}</span><button class="btn" data-unb="${ids.join(',')}">Débloquer</button></div>`}).join('')}).join('');
+ $('blocks').innerHTML=out?'<p class="soft">Temps bloqué :</p>'+out:'';
+}
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body></html>

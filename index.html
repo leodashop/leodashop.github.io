@@ -58,11 +58,11 @@ textarea{min-height:84px;resize:vertical}.form{max-width:560px}
 <main class="b">
 <section><h2><span>1</span>Ta prestation</h2><div class="grid" id="fs"></div>
 <h3 id="osh">Options</h3><div class="grid" id="os"></div></section>
-<section><h2><span>2</span>Ton créneau</h2><div id="days" aria-label="Jour"></div><h3 id="dl"></h3><div id="slots"></div></section>
+<section><h2><span>2</span>Ton créneau</h2><div id="days" aria-label="Jour"></div><h3 id="dl"></h3><p id="warn" role="status" hidden></p><div id="slots"></div></section>
 <section class="form"><h2><span>3</span>Tes coordonnées</h2>
-<label for="n">Prénom<input id="n" autocomplete="given-name"></label>
-<label for="t">Numéro WhatsApp<input id="t" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex. 6 90 12 34 56"></label>
-<label for="r">Remarque <span>(facultatif : couleur, longueur, photo d'inspiration à envoyer)</span><textarea id="r"></textarea></label></section>
+<label for="n">Prénom<input id="n" autocomplete="given-name" maxlength="40"></label>
+<label for="t">Numéro WhatsApp<input id="t" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex. 6 90 12 34 56" maxlength="25"></label>
+<label for="r">Remarque <span>(facultatif : couleur, longueur, photo d'inspiration à envoyer)</span><textarea id="r" maxlength="300"></textarea></label></section>
 </main>
 <style>
 #bar{position:fixed;inset:auto 0 0;background:var(--berry);color:#fff;display:flex;gap:14px;align-items:center;padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px #0003}
@@ -72,35 +72,17 @@ textarea{min-height:84px;resize:vertical}.form{max-width:560px}
 @media(max-width:600px){#bar{flex-wrap:wrap;gap:8px}#sum{flex-basis:100%}#go{width:100%}main{padding-bottom:190px}}
 #ok{position:fixed;inset:0;background:#2a0d1acc;display:grid;place-items:center;padding:16px}#ok[hidden]{display:none}
 #ok div{background:var(--card);border-radius:20px;padding:26px;max-width:420px;display:grid;gap:14px}
-#ok h2{font-size:30px}#ok button{height:48px;border-radius:24px;border:2px solid var(--line);background:none;cursor:pointer;font-weight:700}
+#ok h2{font-size:30px}#okw{height:52px;border-radius:26px;background:#25d366;color:#0b2e17;font-weight:800;display:grid;place-items:center;text-decoration:none}#warn{color:var(--acc);font-weight:700;margin:0 0 10px}#ok button{height:48px;border-radius:24px;border:2px solid var(--line);background:none;cursor:pointer;font-weight:700}
 footer{background:var(--pink);padding-block:28px 120px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px}
 footer h2{font-size:22px;margin-bottom:6px}@media(max-width:600px){footer{padding-bottom:180px}}
 </style>
 <footer class="b"><div><h2>Horaires</h2><p id="hr"></p></div><div><h2>Bon à savoir</h2><p>Le prix peut varier selon la déco choisie. Ta réservation est confirmée quand le salon te répond sur WhatsApp. Un empêchement ? Préviens par message.</p></div></footer>
 <div id="bar" class="b"><p id="sum"></p><a id="go" href="#" target="_blank" rel="noopener" aria-disabled="true">Réserver</a></div>
-<div id="ok" hidden role="dialog" aria-labelledby="okt"><div><h2 id="okt">Dernière étape</h2><p>WhatsApp s'est ouvert avec ta demande déjà écrite. <b>Appuie sur Envoyer</b> pour que le salon la reçoive. Tu recevras la confirmation par message.</p><p class="none">WhatsApp ne s'est pas ouvert ? Écris au <span id="okn"></span>.</p><button id="okc">J'ai envoyé le message</button></div></div>
+<div id="ok" hidden role="dialog" aria-labelledby="okt"><div><h2 id="okt">Dernière étape</h2><p id="okp"></p><a id="okw" href="#" target="_blank" rel="noopener" hidden>Envoyer sur WhatsApp</a><p class="none">WhatsApp ne s'est pas ouvert ? Écris au <span id="okn"></span>.</p><button id="okc">J'ai envoyé le message</button></div></div>
+<script src="config.js"></script>
 <script>{
 const art=document.getElementById('art');if(matchMedia('(prefers-reduced-motion: reduce)').matches){art.removeAttribute('autoplay');art.pause()}
-/* ====== À PERSONNALISER ====== */
-const SALON={
-  nom:'Leoda Nails',
-  whatsapp:'237655848718',            // numéro avec indicatif, chiffres seulement, ex. '237690123456'
-  devise:'FCFA',
-  prixIndicatifs:false,   // affiche « Prix indicatifs, à confirmer au salon » ; passe à false quand les vrais prix sont saisis
-  // jours : 0 = dimanche … 6 = samedi ; [ouverture, fermeture]
-  horaires:{1:['09:00','18:00'],2:['09:00','18:00'],3:['09:00','18:00'],4:['09:00','18:00'],5:['09:00','18:00'],6:['09:00','18:00']},
-  fermetures:[],          // jours fermés chaque année, au format mois-jour, ex. ['12-25','01-01']
-  pas:30,                 // minutes entre deux créneaux
-  joursAffiches:30        // nombre de jours visibles à partir d'aujourd'hui
-};
-// [code, nom, minutes (durée estimée), prix]
-const FORFAITS=[
-  ['semi','Vernis semi-permanent (sans capsules)',45,1000],
-  ['capsart','Pose capsules + semi-permanent avec nail art',120,2500],
-  ['poly','Construction au polygel sans nail art',90,5000],
-  ['polyart','Construction au polygel avec nail art',120,6000]];
-const OPTIONS=[];       // suppléments éventuels, même format ; vide = section masquée
-/* ============================= */
+/* Réglages (nom, horaires, prestations, prix) : voir config.js */
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const money=v=>v.toLocaleString('fr-FR')+' '+SALON.devise,dur=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
 const toM=h=>{const[a,b]=h.split(':');return+a*60+ +b},hh=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
@@ -114,7 +96,13 @@ const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${Str
 const cal=Array.from({length:SALON.joursAffiches},(_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+i);return d}),
  days=cal.filter(d=>SALON.horaires[d.getDay()]&&!SALON.fermetures.includes(key(d).slice(5)));
 const total=()=>{const f=FORFAITS.find(x=>x[0]==S.f),o=OPTIONS.filter(x=>S.o.includes(x[0]));return{f,o,m:f[2]+o.reduce((a,x)=>a+x[2],0),p:f[3]+o.reduce((a,x)=>a+x[3],0)}};
-const slots=k=>{const d=days.find(x=>key(x)==k);if(!d)return[];const[a,b]=SALON.horaires[d.getDay()].map(toM),now=new Date(),cut=k==key(now)?now.getHours()*60+now.getMinutes()+60:0,out=[];for(let m=a;m+total().m<=toM(SALON.horaires[d.getDay()][1]);m+=SALON.pas)if(m>=cut)out.push(m);return out};
+const slots=k=>{const d=days.find(x=>key(x)==k);if(!d)return[];const[a,b]=SALON.horaires[d.getDay()].map(toM),now=new Date(),cut=k==key(now)?now.getHours()*60+now.getMinutes()+60:0,out=[];for(let m=a;m+total().m<=toM(SALON.horaires[d.getDay()][1]);m+=SALON.pas)if(m>=cut&&free(k,m))out.push(m);return out};
+// Agenda en ligne : créneaux déjà pris (chaque case de SALON.pas minutes occupée = un document « occupe/AAAA-MM-JJ_minutes »)
+let BUSY=new Set(),DB=null,FS=null,saving=false;
+const cells=(m,len)=>{const o=[];for(let c=m;c<m+len;c+=SALON.pas)o.push(c);return o};
+const free=(k,m)=>cells(m,total().m).every(c=>!BUSY.has(k+'_'+c));
+async function refresh(){if(!DB)return;const q=await FS.getDocs(FS.query(FS.collection(DB,'occupe'),FS.where('jour','>=',key(new Date()))));BUSY=new Set(q.docs.map(x=>x.id));draw()}
+async function connect(){if(!FIREBASE)return;try{const v='https://www.gstatic.com/firebasejs/13.5.1/';const[app,fs]=await Promise.all([import(v+'firebase-app.js'),import(v+'firebase-firestore-lite.js')]);FS=fs;DB=fs.getFirestore(app.initializeApp(FIREBASE));await refresh()}catch(e){console.warn('Agenda indisponible',e)}}
 const fdate=k=>{const d=days.find(x=>key(x)==k);return d?`${DN[d.getDay()]} ${d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}`:''};
 function draw(){
  if(!days.some(d=>key(d)==S.d))S.d=key(days.find(d=>slots(key(d)).length)||days[0]);
@@ -126,17 +114,32 @@ function draw(){
  $('slots').innerHTML=sl.length?sl.map(m=>`<button data-s="${m}" aria-pressed="${m===S.s}">${hh(m)}</button>`).join(''):'<p class="none">Plus de créneau ce jour-là, choisis un autre jour.</p>';
  const t=total(),miss=!S.s?'Choisis un créneau':$('n').value.trim().length<2?'Indique ton prénom':$('t').value.replace(/\D/g,'').length<8?'Indique ton numéro':'';
  $('sum').innerHTML=`<b>${money(t.p)}</b>${esc(t.f[1])}${t.o.length?' + '+t.o.length+' option'+(t.o.length>1?'s':''):''} · ${dur(t.m)}${S.s!=null?' · '+fdate(S.d)+' à '+hh(S.s):''}`;
- const go=$('go');go.textContent=miss||'Réserver par WhatsApp';go.setAttribute('aria-disabled',!!miss);
- const msg=`Bonjour ${SALON.nom}, je souhaite réserver :\n• Prestation : ${t.f[1]}${t.o.length?'\n• Options : '+t.o.map(x=>x[1]).join(', '):''}\n• Date : ${fdate(S.d)} à ${S.s!=null?hh(S.s):''}\n• Durée : environ ${dur(t.m)}\n• Prix${SALON.prixIndicatifs?' estimé':''} : ${money(t.p)}\n• Prénom : ${$('n').value.trim()}\n• Téléphone : ${$('t').value.trim()}${$('r').value.trim()?'\n• Remarque : '+$('r').value.trim():''}\nMerci de me confirmer le rendez-vous.`;
- go.href='https://wa.me/'+SALON.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(msg);
+ const go=$('go');go.textContent=saving?'Réservation…':miss||(DB?'Réserver':'Réserver par WhatsApp');go.setAttribute('aria-disabled',!!miss);
+ const msg=demande(t,'');go.href=wa(msg);
  $('okn').textContent=SALON.whatsapp?'+'+SALON.whatsapp.replace(/\D/g,''):'numéro du salon';
  window.claude?.hot?.snapshot?.(()=>({...S,n:$('n').value,t:$('t').value,r:$('r').value}));
 }
+const wa=msg=>'https://wa.me/'+SALON.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(msg);
+const demande=(t,ref)=>`Bonjour ${SALON.nom}, je souhaite réserver :\n• Prestation : ${t.f[1]}${t.o.length?'\n• Options : '+t.o.map(x=>x[1]).join(', '):''}\n• Date : ${fdate(S.d)} à ${S.s!=null?hh(S.s):''}\n• Durée : environ ${dur(t.m)}\n• Prix${SALON.prixIndicatifs?' estimé':''} : ${money(t.p)}\n• Prénom : ${$('n').value.trim()}\n• Téléphone : ${$('t').value.trim()}${$('r').value.trim()?'\n• Remarque : '+$('r').value.trim():''}${ref?'\n• Réf. : '+ref:''}\nMerci de me confirmer le rendez-vous.`;
+function ok(titre,texte,lien){$('okt').textContent=titre;$('okp').innerHTML=texte;$('okw').hidden=!lien;if(lien)$('okw').href=lien;$('ok').hidden=false;(lien?$('okw'):$('okc')).focus()}
+function warn(t){$('warn').textContent=t;$('warn').hidden=!t}
+async function book(){
+ saving=true;warn('');draw();
+ const t=total(),k=S.d,m=S.s,when=fdate(k)+' à '+hh(m),id=crypto.randomUUID().replace(/-/g,'').slice(0,20),ref=id.slice(0,5).toUpperCase(),cs=cells(m,t.m).map(c=>k+'_'+c),lien=wa(demande(t,ref));
+ const b=FS.writeBatch(DB);
+ b.set(FS.doc(DB,'reservations',id),{prenom:$('n').value.trim(),tel:$('t').value.trim(),remarque:$('r').value.trim(),presta:t.f[1],options:t.o.map(x=>x[1]),prix:t.p,duree:t.m,jour:k,heure:m,statut:'attente',cree:FS.serverTimestamp(),creneaux:cs});
+ cs.forEach(c=>b.set(FS.doc(DB,'occupe',c),{jour:k,res:id}));
+ try{await b.commit();cs.forEach(c=>BUSY.add(c));ok('Créneau réservé',`Ton créneau du <b>${esc(when)}</b> est gardé pour toi. <b>Dernière étape :</b> envoie ta demande sur WhatsApp pour que le salon te confirme le rendez-vous.`,lien)}
+ catch(e){if(e.code=='permission-denied'){await refresh().catch(()=>{});S.s=null;warn('Ce créneau vient d\'être pris. Choisis-en un autre.');$('dl').scrollIntoView({block:'center'})}
+  else ok('Pas de connexion',"Ton créneau n'a pas pu être enregistré. Envoie ta demande directement sur WhatsApp : le salon te répondra.",lien)}
+ finally{saving=false;draw()}
+}
 document.body.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;
  if(b.dataset.f)S.f=b.dataset.f;else if(b.dataset.o){S.o=S.o.includes(b.dataset.o)?S.o.filter(x=>x!=b.dataset.o):[...S.o,b.dataset.o]}
- else if(b.dataset.d){S.d=b.dataset.d;S.s=null}else if(b.dataset.s)S.s=+b.dataset.s;
- else if(b.id=='go'){if(b.getAttribute('aria-disabled')=='true'){e.preventDefault();(!S.s?$('slots'):$('n').value.trim().length<2?$('n'):$('t')).scrollIntoView({block:'center'});return}setTimeout(()=>$('ok').hidden=false,400);return}
- else if(b.id=='okc'){$('ok').hidden=true;$('r').value='';S.s=null}else return;draw()});
+ else if(b.dataset.d){S.d=b.dataset.d;S.s=null;warn('')}else if(b.dataset.s){S.s=+b.dataset.s;warn('')}
+ else if(b.id=='go'){if(b.getAttribute('aria-disabled')=='true'){e.preventDefault();(!S.s?$('slots'):$('n').value.trim().length<2?$('n'):$('t')).scrollIntoView({block:'center'});return}if(DB){e.preventDefault();if(!saving)book();return}setTimeout(()=>ok('Dernière étape','WhatsApp s\'est ouvert avec ta demande déjà écrite. <b>Appuie sur Envoyer</b> pour que le salon la reçoive. Tu recevras la confirmation par message.'),400);return}
+ else if(b.id=='okc'){$('ok').hidden=true;$('r').value='';S.s=null;refresh().catch(()=>{})}else return;draw()});
+connect();addEventListener('visibilitychange',()=>{if(!document.hidden)refresh().catch(()=>{})});setInterval(()=>{if(!document.hidden)refresh().catch(()=>{})},120000);
 ['n','t','r'].forEach(i=>$(i).addEventListener('input',draw));
 const start=d=>{if(d&&d.f){S={f:d.f,o:d.o||[],d:d.d,s:d.s};['n','t','r'].forEach(i=>$(i).value=d[i]||'')}draw()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
