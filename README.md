@@ -1,4 +1,4 @@
-# Leodashop : réservation ongles
+# Leoda Nails : réservation ongles
 
 Page de prise de rendez-vous : forfait, créneau, coordonnées, puis envoi de la demande au salon par WhatsApp.
 
