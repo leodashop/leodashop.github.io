@@ -17,7 +17,14 @@ const FORFAITS=[
   ['semi','Vernis semi-permanent (sans capsules)',45,1000],
   ['capsart','Pose capsules + semi-permanent avec nail art',120,2500],
   ['poly','Construction au polygel sans nail art',90,5000],
-  ['polyart','Construction au polygel avec nail art',120,6000]];
+  ['polyart','Construction au polygel avec nail art',120,6000],
+  ['gel','Construction au gel sans nail art',90,5000],
+  ['gelart','Construction au gel avec nail art',120,6000],
+  ['resine','Construction à la résine sans nail art',120,6000],
+  ['resineart','Construction à la résine avec nail art',150,7000],
+  ['gainage','Gainage sans nail art',60,2500],
+  ['gainmain','Gainage mains avec nail art',90,3500],
+  ['gainpied','Gainage pieds avec nail art',90,3500]];
 const OPTIONS=[];       // suppléments éventuels, même format ; vide = section masquée
 // Agenda en ligne (Firebase). null = pas d'agenda : la demande part seulement par WhatsApp.
 // Coller ici la configuration « firebaseConfig » de la console Firebase.
