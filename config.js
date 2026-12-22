@@ -21,5 +21,12 @@ const FORFAITS=[
 const OPTIONS=[];       // suppléments éventuels, même format ; vide = section masquée
 // Agenda en ligne (Firebase). null = pas d'agenda : la demande part seulement par WhatsApp.
 // Coller ici la configuration « firebaseConfig » de la console Firebase.
-const FIREBASE=null;
+const FIREBASE={
+  apiKey:'AIzaSyBPbbqf2xh7fgAM5uJfLleWUkDnL3Dc5L4',
+  authDomain:'eoda-nails.firebaseapp.com',
+  projectId:'eoda-nails',
+  storageBucket:'eoda-nails.firebasestorage.app',
+  messagingSenderId:'501063205346',
+  appId:'1:501063205346:web:edb106a0b75020629539bb'
+};
 /* ============================= */
