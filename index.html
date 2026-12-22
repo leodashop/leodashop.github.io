@@ -20,11 +20,11 @@ header{background:var(--berry);color:#fff;display:grid;grid-template-columns:min
 header>div{padding-block:28px}
 header h1{font-size:clamp(44px,7vw,68px)}header p{margin:12px 0 0;max-width:34ch;color:#f9d9e4;font-size:17px}
 header small{display:block;color:#f4b7ca;font-size:13px;margin-top:10px}
-#art{display:block;width:100%;height:400px;object-fit:cover;object-position:50% 35%}
-@media(max-width:600px){header{grid-template-columns:1fr;gap:0}header>div{padding-block:18px 24px}#art{order:-1;width:100vw;max-width:none;margin-inline:-16px;height:min(300px,42vh);object-position:50% 35%}}
+#art{display:block;width:100%;height:400px;object-fit:cover;object-position:50% 50%}
+@media(max-width:600px){header{grid-template-columns:1fr;gap:0}header>div{padding-block:18px 24px}#art{order:-1;width:100vw;max-width:none;margin-inline:-16px;height:min(300px,42vh);object-position:50% 50%}}
 </style>
 <header class="b"><div><h1 id="nm">Leodashop</h1><p>Choisis ta prestation et ton créneau. Pas de paiement en ligne : tu règles au salon.</p><small id="smp">Prix indicatifs, à confirmer au salon.</small></div>
-<img id="art" src="img/couverture-9.webp" width="1100" height="880" fetchpriority="high" alt="Femme noire, main près du visage, ongles longs lilas décorés"></header>
+<video id="art" autoplay muted loop playsinline preload="auto" width="640" height="512" poster="img/couverture-video.webp" aria-label="Main aux ongles roses décorés, French orange"><source src="img/couverture.mp4" type="video/mp4"></video></header>
 <style>
 main{padding-block:28px 140px;display:grid;gap:36px}
 section h2{font-size:28px;margin-bottom:14px;display:flex;gap:12px;align-items:baseline}
@@ -57,7 +57,7 @@ textarea{min-height:84px;resize:vertical}.form{max-width:560px}
 <h3>Options</h3><div class="grid" id="os"></div></section>
 <section><h2><span>2</span>Ton créneau</h2><div id="days" aria-label="Jour"></div><h3 id="dl"></h3><div id="slots"></div></section>
 <section class="form"><h2><span>3</span>Tes coordonnées</h2>
-<label for="n">Prénom et nom<input id="n" autocomplete="name"></label>
+<label for="n">Prénom<input id="n" autocomplete="given-name"></label>
 <label for="t">Numéro WhatsApp<input id="t" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex. 6 90 12 34 56"></label>
 <label for="r">Remarque <span>(facultatif : couleur, longueur, photo d'inspiration à envoyer)</span><textarea id="r"></textarea></label></section>
 </main>
@@ -77,6 +77,7 @@ footer h2{font-size:22px;margin-bottom:6px}@media(max-width:600px){footer{paddin
 <div id="bar" class="b"><p id="sum"></p><a id="go" href="#" target="_blank" rel="noopener" aria-disabled="true">Réserver</a></div>
 <div id="ok" hidden role="dialog" aria-labelledby="okt"><div><h2 id="okt">Dernière étape</h2><p>WhatsApp s'est ouvert avec ta demande déjà écrite. <b>Appuie sur Envoyer</b> pour que le salon la reçoive. Tu recevras la confirmation par message.</p><p class="none">WhatsApp ne s'est pas ouvert ? Écris au <span id="okn"></span>.</p><button id="okc">J'ai envoyé le message</button></div></div>
 <script>{
+const art=document.getElementById('art');if(matchMedia('(prefers-reduced-motion: reduce)').matches){art.removeAttribute('autoplay');art.pause()}
 /* ====== À PERSONNALISER ====== */
 const SALON={
   nom:'Leodashop',
@@ -125,10 +126,10 @@ function draw(){
  const sl=slots(S.d);if(!sl.includes(S.s))S.s=null;
  $('dl').textContent='Créneaux du '+fdate(S.d);
  $('slots').innerHTML=sl.length?sl.map(m=>`<button data-s="${m}" aria-pressed="${m===S.s}">${hh(m)}</button>`).join(''):'<p class="none">Plus de créneau ce jour-là, choisis un autre jour.</p>';
- const t=total(),miss=!S.s?'Choisis un créneau':$('n').value.trim().length<2?'Indique ton nom':$('t').value.replace(/\D/g,'').length<8?'Indique ton numéro':'';
+ const t=total(),miss=!S.s?'Choisis un créneau':$('n').value.trim().length<2?'Indique ton prénom':$('t').value.replace(/\D/g,'').length<8?'Indique ton numéro':'';
  $('sum').innerHTML=`<b>${money(t.p)}</b>${esc(t.f[1])}${t.o.length?' + '+t.o.length+' option'+(t.o.length>1?'s':''):''} · ${dur(t.m)}${S.s!=null?' · '+fdate(S.d)+' à '+hh(S.s):''}`;
  const go=$('go');go.textContent=miss||'Réserver par WhatsApp';go.setAttribute('aria-disabled',!!miss);
- const msg=`Bonjour ${SALON.nom}, je souhaite réserver :\n• Prestation : ${t.f[1]}${t.o.length?'\n• Options : '+t.o.map(x=>x[1]).join(', '):''}\n• Date : ${fdate(S.d)} à ${S.s!=null?hh(S.s):''}\n• Durée : environ ${dur(t.m)}\n• Prix estimé : ${money(t.p)}\n• Nom : ${$('n').value.trim()}\n• Téléphone : ${$('t').value.trim()}${$('r').value.trim()?'\n• Remarque : '+$('r').value.trim():''}\nMerci de me confirmer le rendez-vous.`;
+ const msg=`Bonjour ${SALON.nom}, je souhaite réserver :\n• Prestation : ${t.f[1]}${t.o.length?'\n• Options : '+t.o.map(x=>x[1]).join(', '):''}\n• Date : ${fdate(S.d)} à ${S.s!=null?hh(S.s):''}\n• Durée : environ ${dur(t.m)}\n• Prix estimé : ${money(t.p)}\n• Prénom : ${$('n').value.trim()}\n• Téléphone : ${$('t').value.trim()}${$('r').value.trim()?'\n• Remarque : '+$('r').value.trim():''}\nMerci de me confirmer le rendez-vous.`;
  go.href='https://wa.me/'+SALON.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(msg);
  $('okn').textContent=SALON.whatsapp?'+'+SALON.whatsapp.replace(/\D/g,''):'numéro du salon';
  window.claude?.hot?.snapshot?.(()=>({...S,n:$('n').value,t:$('t').value,r:$('r').value}));
