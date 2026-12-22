@@ -39,6 +39,24 @@ input,select{display:block;width:100%;margin-top:6px;font-size:16px;padding:12px
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .blk{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+#dash{display:grid;gap:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px}
+.kpi{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:2px}
+.kpi span{color:var(--soft);font-size:14px}.kpi b{font:500 30px/1.1 "Bodoni Moda",serif}.kpi small{color:var(--soft);font-size:13px}
+.up{color:var(--ok);font-weight:700}.down{color:var(--acc);font-weight:700}
+.panel h3{margin:0 0 4px;font-size:17px}.panel>p.soft{margin-bottom:12px}
+.cols{display:flex;align-items:flex-end;gap:6px;height:150px;border-bottom:1px solid var(--line)}
+.cols button{flex:1;height:100%;display:flex;align-items:flex-end;background:none;border:0;padding:0;cursor:pointer}
+.cols i{display:block;width:100%;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px;opacity:.55}
+.cols button[aria-pressed=true] i,.cols button:hover i{opacity:1}
+.ticks{display:flex;gap:6px;font-size:11px;color:var(--soft);margin-top:4px}.ticks span{flex:1;text-align:center}
+#cap{font-size:14px;margin-top:8px;min-height:1.5em}
+.hb{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px}
+.hb .bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.hb .bar i{display:block;height:100%;background:var(--acc);border-radius:5px}
+.hb em{font-style:normal;color:var(--soft);white-space:nowrap;text-align:right}
+.ft{font-size:13px;color:var(--soft)}
+.kpis.sm{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}.kpis.sm b{font-size:24px}
+.pr{display:grid;gap:12px}.pr div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}.pr .bar{grid-column:1/-1;height:10px;background:var(--line);border-radius:5px;overflow:hidden}.pr .bar i{display:block;height:100%;background:var(--acc);border-radius:5px}.pr em{font-style:normal;color:var(--soft);white-space:nowrap}
 </style></head><body>
 <header><div class="w"><h1>Agenda <span>Leoda</span><small>Espace réservé au salon</small></h1><button class="lnk" id="out" hidden>Se déconnecter</button></div></header>
 <main class="w">
@@ -54,10 +72,11 @@ input,select{display:block;width:100%;margin-top:6px;font-size:16px;padding:12px
 
 <div id="app" hidden style="display:grid;gap:22px">
 <div id="stats"><div><b id="nWait">0</b><span class="soft">en attente de confirmation</span></div><div><b id="nOk">0</b><span class="soft">confirmées à venir</span></div></div>
-<div class="tabs"><button class="btn" data-v="avenir" aria-pressed="true">À venir</button><button class="btn" data-v="passees" aria-pressed="false">Passées</button>
-<label style="margin:0 0 0 auto;font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" id="showCancel" style="width:20px;min-height:20px;margin:0">Voir les annulées</label></div>
+<div class="tabs"><button class="btn" data-v="avenir" aria-pressed="true">À venir</button><button class="btn" data-v="passees" aria-pressed="false">Passées</button><button class="btn" data-v="stats" aria-pressed="false">Tableau de bord</button>
+<label id="lc" style="margin:0 0 0 auto;font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" id="showCancel" style="width:20px;min-height:20px;margin:0">Voir les annulées</label></div>
 <p id="err" class="err" role="alert" hidden></p>
 <div id="list"></div>
+<div id="dash" hidden></div>
 
 <section class="card"><h2 style="font-size:22px;margin-bottom:12px">Bloquer du temps</h2>
 <p class="soft" style="margin-bottom:12px">Absence, cliente venue sans réserver, jour de fête : les clientes ne pourront plus choisir ces créneaux.</p>
@@ -96,14 +115,16 @@ $('forgot').onclick=async()=>{const em=$('em').value.trim();if(!em){$('lerr').te
 $('out').onclick=()=>A.signOut(auth);
 
 A.onAuthStateChanged(auth,u=>{stop.forEach(f=>f());stop=[];$('login').hidden=!!u;$('app').hidden=!u;$('out').hidden=!u;if(!u)return;
- const from=new Date();from.setDate(from.getDate()-60);
+ const from=new Date();from.setDate(from.getDate()-120);
  stop.push(F.onSnapshot(F.query(F.collection(db,'reservations'),F.where('jour','>=',key(from))),s=>{RES=s.docs.map(d=>({id:d.id,...d.data()}));warn('');draw()},e=>warn('Lecture impossible ('+e.code+'). Le compte est-il bien celui du salon ?')));
  stop.push(F.onSnapshot(F.query(F.collection(db,'occupe'),F.where('jour','>=',today)),s=>{BLK=s.docs.filter(d=>d.data().bloque).map(d=>({id:d.id,...d.data()}));drawBlocks()},()=>{}));
 });
 
 function draw(){
+ if(view=='stats'){$('list').hidden=$('lc').hidden=true;$('dash').hidden=false;dash()}else{$('list').hidden=$('lc').hidden=false;$('dash').hidden=true}
  const up=RES.filter(r=>r.jour>=today&&r.statut!='annulee');
  $('nWait').textContent=up.filter(r=>r.statut=='attente').length;$('nOk').textContent=up.filter(r=>r.statut=='confirmee').length;
+ if(view=='stats')return;
  let L=RES.filter(r=>view=='avenir'?r.jour>=today:r.jour<today).filter(r=>$('showCancel').checked||r.statut!='annulee');
  L.sort((a,b)=>(a.jour+String(a.heure).padStart(4,'0')).localeCompare(b.jour+String(b.heure).padStart(4,'0')));if(view=='passees')L.reverse();
  if(!L.length){$('list').innerHTML=`<p class="card soft">${view=='avenir'?'Aucune réservation à venir pour le moment.':'Aucune réservation passée.'}</p>`;return}
@@ -129,6 +150,59 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(b.dataset.unb){const ids=b.dataset.unb.split(',');b.disabled=true;try{const w=F.writeBatch(db);ids.forEach(i=>w.delete(F.doc(db,'occupe',i)));await w.commit()}catch(x){warn('Action impossible ('+x.code+').');b.disabled=false}}
 });
 $('showCancel').onchange=draw;
+
+// ===== Tableau de bord =====
+const addD=(k,n)=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()+n);return key(d)};
+const monday=k=>{const d=new Date(k+'T12:00');return addD(k,-((d.getDay()+6)%7))};
+const sum=a=>a.reduce((x,r)=>x+(+r.prix||0),0),pct=(a,b)=>b?Math.round(a/b*100):0;
+const sDate=k=>new Date(k+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+let wk=null;
+function dash(){
+ const ok=RES.filter(r=>r.statut=='confirmee'),wait=RES.filter(r=>r.statut=='attente');
+ const inR=(L,a,b)=>L.filter(r=>r.jour>=a&&r.jour<=b);
+ const m0=today.slice(0,8)+'01',w0=monday(today),w1=addD(w0,6);
+ const mEnd=key(new Date(+today.slice(0,4),+today.slice(5,7),0));
+ // même période le mois dernier (du 1er au même jour)
+ const pd=new Date(+today.slice(0,4),+today.slice(5,7)-2,1),pm0=key(pd),pmDay=key(new Date(pd.getFullYear(),pd.getMonth(),Math.min(+today.slice(8),new Date(pd.getFullYear(),pd.getMonth()+1,0).getDate())));
+ const tile=(t,a,b,extra='')=>{const c=inR(ok,a,b),w=inR(wait,a,b);return`<div class="kpi"><span>${t}</span><b>${money(sum(c))}</b><small>${c.length} rendez-vous confirmé${c.length>1?'s':''}${w.length?` · +${money(sum(w))} en attente`:''}</small>${extra}</div>`};
+ const mNow=sum(inR(ok,m0,today)),mPrev=sum(inR(ok,pm0,pmDay)),ev=mPrev?Math.round((mNow-mPrev)/mPrev*100):null;
+ const cmp=ev===null?'':`<small><span class="${ev>=0?'up':'down'}">${ev>=0?'▲ +':'▼ '}${ev} %</span> vs le mois dernier à la même date</small>`;
+ // 30 derniers jours (passés)
+ const d30=addD(today,-29),p30=inR(ok,d30,today),all30=RES.filter(r=>r.jour>=d30&&r.jour<=today),c30=all30.filter(r=>r.statut=='annulee').length;
+ // remplissage de la semaine
+ let open=0;for(let i=0;i<7;i++){const k=addD(w0,i),h=SALON.horaires[new Date(k+'T12:00').getDay()];if(h&&!SALON.fermetures.includes(k.slice(5)))open+=toM(h[1])-toM(h[0])}
+ const busy=inR([...ok,...wait],w0,w1).reduce((x,r)=>x+(+r.duree||0),0);
+ // 8 semaines
+ const W=[];for(let i=7;i>=0;i--){const a=addD(w0,-7*i),b=addD(a,6),c=inR(ok,a,b);W.push({a,b,ca:sum(c),n:c.length})}
+ const mx=Math.max(1,...W.map(w=>w.ca));if(wk===null||!W.some(w=>w.a==wk))wk=w0;
+ // prestations et jours (90 jours, hors annulées)
+ const d90=addD(today,-89),L90=RES.filter(r=>r.statut!='annulee'&&r.jour>=d90);
+ const P={};L90.forEach(r=>{const x=P[r.presta]??={n:0,ca:0};x.n++;x.ca+=+r.prix||0});
+ const top=Object.entries(P).sort((a,b)=>b[1].n-a[1].n||b[1].ca-a[1].ca).slice(0,5),pmx=Math.max(1,...top.map(t=>t[1].n));
+ const J=[1,2,3,4,5,6,0].filter(d=>SALON.horaires[d]).map(d=>[d,L90.filter(r=>new Date(r.jour+'T12:00').getDay()==d).length]),jmx=Math.max(1,...J.map(j=>j[1]));
+ // fidélité
+ const tels={};L90.forEach(r=>{const t=intl(r.tel);tels[t]=(tels[t]||0)+1});const uniq=Object.keys(tels).length,back=Object.values(tels).filter(n=>n>1).length;
+ const W8=W.find(w=>w.a==wk);
+ $('dash').innerHTML=`
+ <div class="kpis">${tile("Aujourd'hui",today,today)}${tile('Cette semaine',w0,w1)}${tile('Ce mois-ci',m0,mEnd,cmp)}</div>
+ <div class="kpis sm">
+  <div class="kpi"><span>30 derniers jours</span><b>${money(sum(p30))}</b><small>${p30.length} rendez-vous réalisés</small></div>
+  <div class="kpi"><span>Panier moyen</span><b>${money(p30.length?Math.round(sum(p30)/p30.length):0)}</b><small>par rendez-vous, sur 30 jours</small></div>
+  <div class="kpi"><span>Remplissage de la semaine</span><b>${pct(busy,open)} %</b><small>${Math.round(busy/60*10)/10} h réservées sur ${Math.round(open/60)} h d'ouverture</small></div>
+  <div class="kpi"><span>Annulations</span><b>${pct(c30,all30.length)} %</b><small>${c30} sur ${all30.length} réservation${all30.length>1?'s':''}, 30 jours</small></div>
+ </div>
+ <section class="card panel"><h3>Chiffre d'affaires par semaine</h3><p class="soft">8 dernières semaines, rendez-vous confirmés. Touche une barre pour le détail.</p>
+  <div class="cols" role="group" aria-label="Chiffre d'affaires par semaine">${W.map(w=>`<button data-wk="${w.a}" aria-pressed="${w.a==wk}" aria-label="Semaine du ${sDate(w.a)} : ${money(w.ca)}, ${w.n} rendez-vous"><i style="height:${Math.round(w.ca/mx*100)}%"></i></button>`).join('')}</div>
+  <div class="ticks" aria-hidden="true">${W.map(w=>`<span>${w.a==w0?'Cette<br>sem.':w.a.slice(8).replace(/^0/,'')+'/'+w.a.slice(5,7)}</span>`).join('')}</div>
+  <p id="cap" aria-live="polite">Semaine du <b>${sDate(W8.a)}</b> au ${sDate(W8.b)} : <b>${money(W8.ca)}</b> · ${W8.n} rendez-vous</p></section>
+ <section class="card panel"><h3>Prestations les plus demandées</h3><p class="soft">90 derniers jours, hors annulations.</p>
+  ${top.length?`<div class="pr">${top.map(([n,x])=>`<div><span>${esc(n)}</span><em>${x.n} rdv · ${money(x.ca)}</em><span class="bar"><i style="width:${Math.round(x.n/pmx*100)}%"></i></span></div>`).join('')}</div>`:'<p class="soft">Pas encore de données.</p>'}</section>
+ <section class="card panel"><h3>Jours les plus demandés</h3><p class="soft">90 derniers jours.</p>
+  <div class="hb">${J.map(([d,n])=>`<span style="text-transform:capitalize">${DN[d]}</span><span class="bar"><i style="width:${Math.round(n/jmx*100)}%"></i></span><em>${n} rdv</em>`).join('')}</div></section>
+ <div class="kpis sm"><div class="kpi"><span>Clientes différentes</span><b>${uniq}</b><small>sur 90 jours</small></div><div class="kpi"><span>Clientes revenues</span><b>${pct(back,uniq)} %</b><small>${back} cliente${back>1?'s':''} venue${back>1?'s':''} au moins 2 fois</small></div></div>
+ <p class="ft">Estimation calculée avec les prix affichés sur le site : le prix réel peut varier selon la déco. Seules les réservations confirmées comptent dans le chiffre d'affaires.</p>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(b){wk=b.dataset.wk;dash()}});
 
 // Bloquer du temps
 $('bd').min=today;$('bd').value=today;
